@@ -43,6 +43,32 @@ BeforeAll {
     }
 }
 
+Describe 'Register-Extensions in a project path containing brackets' {
+    BeforeEach {
+        $originalPSModulePath = $env:PSModulePath
+    }
+
+    AfterEach {
+        $env:PSModulePath = $originalPSModulePath
+    }
+
+    It 'Registers a local extension twice and then uses the written lock file in Frozen mode' {
+        $project = Join-Path $TestDrive 'agent[1]'
+        $zfPath = Join-Path $project '.zf'
+        $modulePath = Join-Path $project 'module'
+        New-Item -ItemType Directory -Path (Join-Path $modulePath 'tasks') -Force | Out-Null
+        Set-Content -LiteralPath (Join-Path $modulePath 'Example.psd1') -Value '@{}'
+        Set-Content -LiteralPath (Join-Path $modulePath 'tasks' 'example.tasks.ps1') -Value 'task ExampleTask {}'
+
+        foreach ($mode in 'Write', 'Write', 'Frozen') {
+            $result = Register-Extensions -ExtensionsConfig @{ Path = $modulePath } -DefaultPSRepository 'PSGallery' -ZfPath $zfPath -LockMode $mode
+
+            $result.Name | Should -Be 'Example'
+            $result.availableTasks | Should -Be 'ExampleTask'
+        }
+    }
+}
+
 Describe 'Register-Extensions with a lock file' {
 
     BeforeAll {

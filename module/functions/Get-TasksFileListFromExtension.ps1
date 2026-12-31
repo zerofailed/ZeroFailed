@@ -31,8 +31,8 @@ function Get-TasksFileListFromExtension {
     )
 
     $tasksToImport = @()
-    if (Test-Path $TasksPath) {
-        $extensionTaskFiles = Get-ChildItem -Path $TasksPath -Filter $TasksFileGlob -File -Recurse
+    if (Test-Path -LiteralPath $TasksPath) {
+        $extensionTaskFiles = Get-ChildItem -LiteralPath $TasksPath -Filter $TasksFileGlob -File -Recurse
         $extensionTaskFiles |
             Where-Object { $_ } |
             ForEach-Object {

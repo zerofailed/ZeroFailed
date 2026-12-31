@@ -91,7 +91,7 @@ if ($processFromExtension) {
     Write-Host "Using process from extension '$($processFromExtension.Name)'" -f Green
     
     # Dot-source the file that defines the tasks representing the top-level process
-    if (!(Test-Path $processPath)) {
+    if (!(Test-Path -LiteralPath $processPath)) {
         throw "Process definition not found: $processPath"
     }
     Write-Verbose "Importing process definition: $processPath"
@@ -99,7 +99,7 @@ if ($processFromExtension) {
 }
 else {
     # The ZfPath folder only exists once an extension has been registered, or when it has a local process definition
-    $localProcessDefinition = Get-ChildItem (Join-Path $ZfPath '*.process.ps1') -ErrorAction Ignore | Select-Object -First 1
+    $localProcessDefinition = Get-ChildItem -LiteralPath $ZfPath -Filter '*.process.ps1' -ErrorAction Ignore | Select-Object -First 1
     if ($localProcessDefinition) {
         Write-Host "Found local process definition '$($localProcessDefinition.Name)'" -f Green
         . $localProcessDefinition.FullName

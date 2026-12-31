@@ -50,7 +50,7 @@ function Get-ExtensionAvailableTasks {
         }
 
         $tasksDir = Join-Path $ExtensionPath "tasks"
-        if (!(Test-Path $tasksDir)) {
+        if (!(Test-Path -LiteralPath $tasksDir)) {
             Write-Warning "No tasks directory found at '$tasksDir'"
             return @()
         }

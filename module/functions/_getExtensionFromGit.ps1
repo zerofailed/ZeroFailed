@@ -47,11 +47,11 @@ function _getExtensionFromGit {
     if ($MinimumVersion -and !$GitRef) {
         $range = _getExtensionVersionRange -MinimumVersion $MinimumVersion
 
-        $installedRelease = Get-ChildItem -Path (Join-Path $TargetPath $Name) -Directory -ErrorAction Ignore |
+        $installedRelease = Get-ChildItem -LiteralPath (Join-Path $TargetPath $Name) -Directory -ErrorAction Ignore |
                                 ForEach-Object {
                                     $sourceInfoPath = Join-Path $_.FullName $sourceInfoFileName
-                                    if (Test-Path $sourceInfoPath) {
-                                        $sourceInfo = Get-Content -Raw -Path $sourceInfoPath | ConvertFrom-Json -AsHashtable
+                                    if (Test-Path -LiteralPath $sourceInfoPath) {
+                                        $sourceInfo = Get-Content -Raw -LiteralPath $sourceInfoPath | ConvertFrom-Json -AsHashtable
                                         $version = _getVersionFromGitTag -Ref "$($sourceInfo['ref'])"
                                         if ((& $isSameSource $sourceInfo) -and $version -and (_testExtensionVersionInRange -Version $version -Range $range -PreRelease:$PreRelease)) {
                                             @{ Ref = $sourceInfo['ref']; Version = $version }
@@ -99,8 +99,8 @@ function _getExtensionFromGit {
     $installedSourceInfo = $null
     if ($existingExtensionPath) {
         $sourceInfoPath = Join-Path $existingExtensionPath $sourceInfoFileName
-        if (Test-Path $sourceInfoPath) {
-            $installedSourceInfo = Get-Content -Raw -Path $sourceInfoPath | ConvertFrom-Json -AsHashtable
+        if (Test-Path -LiteralPath $sourceInfoPath) {
+            $installedSourceInfo = Get-Content -Raw -LiteralPath $sourceInfoPath | ConvertFrom-Json -AsHashtable
             $installedCommit = $installedSourceInfo['commit']
         }
     }
@@ -151,22 +151,24 @@ function _getExtensionFromGit {
 
         try {
             # Mark an existing install as incomplete before deleting it, in case it can only be partly deleted
-            if (Test-Path $destinationPath) {
+            if (Test-Path -LiteralPath $destinationPath) {
                 $existingSourceInfoPath = Join-Path $destinationPath $sourceInfoFileName
-                if (Test-Path $existingSourceInfoPath) {
-                    Remove-Item -Path $existingSourceInfoPath -Force -ErrorAction Stop
+                if (Test-Path -LiteralPath $existingSourceInfoPath) {
+                    Remove-Item -LiteralPath $existingSourceInfoPath -Force -ErrorAction Stop
                 }
                 _removeFolderWithRetry -Path $destinationPath
             }
 
             $installedCommit = _copyFolderFromGitRepo @copyArgs
 
+            # Resolve the PSDrive before creating a new file with -LiteralPath.
+            $sourceInfoPath = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath((Join-Path $destinationPath $sourceInfoFileName))
             [ordered]@{
                 repository = $RepositoryUri.OriginalString
                 folderPath = $RepositoryFolderPath
                 ref = $GitRef
                 commit = $installedCommit
-            } | ConvertTo-Json | Set-Content -Path (Join-Path $destinationPath $sourceInfoFileName) -ErrorAction Stop
+            } | ConvertTo-Json | Set-Content -LiteralPath $sourceInfoPath -ErrorAction Stop
         }
         catch {
             throw "Failed to install extension $Name ($GitRef) from $RepositoryUri repository: $($_.Exception.Message)"

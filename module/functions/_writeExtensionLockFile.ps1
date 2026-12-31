@@ -23,7 +23,7 @@ function _writeExtensionLockFile {
     $json = ($lock | ConvertTo-Json -Depth 10).Replace("`r`n", "`n") + "`n"
 
     $lockFilePath = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Path)
-    if (Test-Path $lockFilePath) {
+    if (Test-Path -LiteralPath $lockFilePath) {
         # Avoid touching the file when nothing has changed, ignoring line endings changed by a git checkout
         $existingJson = [IO.File]::ReadAllText($lockFilePath).Replace("`r`n", "`n")
         if ($existingJson -ceq $json) {

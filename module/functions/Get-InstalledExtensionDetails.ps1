@@ -92,7 +92,7 @@ function Get-InstalledExtensionDetails {
 
     # New logic to query whether a given extension is already installed, now that we are installing into the
     # project directory we can't use the Get-*PSResource cmdlets
-    $existingVersion = Get-ChildItem -Path (Join-Path $TargetPath $Name) -Directory -ErrorAction Ignore |
+    $existingVersion = Get-ChildItem -LiteralPath (Join-Path $TargetPath $Name) -Directory -ErrorAction Ignore |
                             ForEach-Object {
                                 if ($PSCmdlet.ParameterSetName -eq 'Version') {
                                     # Skip folders that are not named after a version, e.g. a copy of the same
@@ -106,7 +106,7 @@ function Get-InstalledExtensionDetails {
                                     }
                                     # Check whether we need to include pre-release versions
                                     $manifestPath = Join-Path $_ "$Name.psd1"
-                                    $manifest = Import-PowerShellDataFile $manifestPath
+                                    $manifest = Import-PowerShellDataFile -LiteralPath $manifestPath
                                     $preReleaseTag = try { $manifest.PrivateData.PSData.Prerelease } catch {}
                                     if ($preReleaseTag) {
                                         # Re-generate the SemVer object with the prerelease tag

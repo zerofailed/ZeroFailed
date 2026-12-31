@@ -43,7 +43,7 @@ Describe 'Get-ExtensionDependencies' {
 '@
                 Set-Content -Path $mockDependenciesPsd1FilePath -Value $extensionDependencies
 
-                Mock Import-PowerShellDataFile -ParameterFilter { $Path -ne $mockDependenciesPsd1FilePath } { $mockLegacyModuleManifest }
+                Mock Import-PowerShellDataFile -ParameterFilter { $LiteralPath -ne $mockDependenciesPsd1FilePath } { $mockLegacyModuleManifest }
 
                 [array]$deps = Get-ExtensionDependencies $extensionConfig
             }
@@ -95,7 +95,7 @@ Describe 'Get-ExtensionDependencies' {
 '@
                 Set-Content -Path $mockDependenciesPsd1FilePath -Value $extensionDependencies
 
-                Mock Import-PowerShellDataFile -ParameterFilter { $Path -ne $mockDependenciesPsd1FilePath } { $mockLegacyModuleManifest }
+                Mock Import-PowerShellDataFile -ParameterFilter { $LiteralPath -ne $mockDependenciesPsd1FilePath } { $mockLegacyModuleManifest }
 
                 [array]$deps = Get-ExtensionDependencies $extensionConfig
             }
@@ -170,7 +170,7 @@ Describe 'Get-ExtensionDependencies' {
 '@
                 Set-Content -Path $mockDependenciesPsd1FilePath -Value $extensionDependencies
                 
-                Mock Import-PowerShellDataFile -ParameterFilter { $Path -ne $mockDependenciesPsd1FilePath } { $mockLegacyModuleManifest }
+                Mock Import-PowerShellDataFile -ParameterFilter { $LiteralPath -ne $mockDependenciesPsd1FilePath } { $mockLegacyModuleManifest }
                 [array]$deps = Get-ExtensionDependencies $extensionConfig
             }
             AfterAll {

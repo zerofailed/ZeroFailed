@@ -28,12 +28,12 @@ Describe '_removeFolderWithRetry' {
 
     It 'Deletes the folder once a file in it is no longer in use' {
         $script:attempts = 0
-        Mock Remove-Item -ParameterFilter { $Path -eq $folderPath } {
+        Mock Remove-Item -ParameterFilter { $LiteralPath -eq $folderPath } {
             $script:attempts++
             if ($script:attempts -le 2) {
                 throw 'The file is in use'
             }
-            Remove-Item -LiteralPath $folderPath -Recurse -Force
+            Remove-Item -Path ([WildcardPattern]::Escape($folderPath)) -Recurse -Force
         }
 
         _removeFolderWithRetry -Path $folderPath
@@ -47,7 +47,7 @@ Describe '_removeFolderWithRetry' {
         $script:delays = [System.Collections.Generic.List[int]]::new()
         Mock Start-Sleep { $script:delays.Add($Milliseconds) }
         $script:attempts = 0
-        Mock Remove-Item -ParameterFilter { $Path -eq $folderPath } {
+        Mock Remove-Item -ParameterFilter { $LiteralPath -eq $folderPath } {
             $script:attempts++
             if ($script:attempts -le 5) {
                 throw 'The file is in use'
@@ -60,7 +60,7 @@ Describe '_removeFolderWithRetry' {
     }
 
     It 'Throws when a file in the folder is still in use after the timeout' {
-        Mock Remove-Item -ParameterFilter { $Path -eq $folderPath } { throw 'The file is in use' }
+        Mock Remove-Item -ParameterFilter { $LiteralPath -eq $folderPath } { throw 'The file is in use' }
 
         { _removeFolderWithRetry -Path $folderPath -TimeoutSeconds 0 } |
             Should -Throw "Unable to delete '$folderPath' because a file in it is in use by another process (for example an editor or antivirus scanner): The file is in use"

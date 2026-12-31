@@ -24,8 +24,8 @@ function Get-FunctionsFileListFromExtension {
     )
 
     $functionsToImport = @()
-    if (Test-Path $FunctionsPath) {
-        $extensionFunctionFiles = Get-ChildItem -Path $FunctionsPath -Filter "*.ps1" -File -Recurse |
+    if (Test-Path -LiteralPath $FunctionsPath) {
+        $extensionFunctionFiles = Get-ChildItem -LiteralPath $FunctionsPath -Filter "*.ps1" -File -Recurse |
                                     Where-Object { $_ -notmatch ".Tests.ps1" }
         $extensionFunctionFiles |
             Where-Object { $_ } | 

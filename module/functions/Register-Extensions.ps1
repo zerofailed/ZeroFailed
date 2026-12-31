@@ -218,7 +218,7 @@ function Register-Extensions {
         # Extensions will be installed under the ZfPath, which by convention
         # is the '.zf' folder in the root of a project.
         $zfExtensionsPath = Join-Path $ZfPath 'extensions'
-        if (!(Test-Path $zfExtensionsPath)) {
+        if (!(Test-Path -LiteralPath $zfExtensionsPath)) {
             New-Item -ItemType Directory $zfExtensionsPath | Out-Null
         }
         Write-Host "ZF Extensions Path: $zfExtensionsPath"
@@ -241,7 +241,7 @@ function Register-Extensions {
             $extension = Resolve-ExtensionMetadata -Value $extensionConfig
             if ($extension.ContainsKey('Path') -and
                     (!$extension.ContainsKey('Enabled') -or $extension.Enabled) -and
-                    (Test-Path $extension.Path)) {
+                    (Test-Path -LiteralPath $extension.Path)) {
                 $localExtensions[$extension.Name] = $true
             }
         }
