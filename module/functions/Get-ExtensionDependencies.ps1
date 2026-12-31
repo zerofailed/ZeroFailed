@@ -41,7 +41,7 @@ function Get-ExtensionDependencies {
     # Option 2 is preferred with Option 1 retained as a fallback for backwards-compatibility.
 
     $extensionModuleManifestPath = Join-Path -Path $Extension.Path -ChildPath "$($Extension.Name).psd1"
-    $extensionModuleManifest = Import-PowerShellDataFile -Path $extensionModuleManifestPath
+    $extensionModuleManifest = Import-PowerShellDataFile -LiteralPath $extensionModuleManifestPath
     if ($extensionModuleManifest.ContainsKey("PrivateData") -and `
             $extensionModuleManifest.PrivateData.ContainsKey($ZF_PRIVATEDATA_KEY_NAME)
     ) {
@@ -64,17 +64,17 @@ function Get-ExtensionDependencies {
     else {
         # Fallback to legacy mechanism as backwards-compatibility measure
         $legacyDepConfigPath = Join-Path -Path $Extension.Path -ChildPath 'dependencies.psd1'
-        if ((Test-Path $legacyDepConfigPath)) {
+        if ((Test-Path -LiteralPath $legacyDepConfigPath)) {
             Write-Warning "Reading dependencies from 'dependencies.psd1', which is now deprecated. The extension developer should move them to the module manifest under the 'PrivateData.$ZF_PRIVATEDATA_KEY_NAME.$ZF_EXTENSION_DEPENDENCIES_KEY_NAME' key."
 
             # Log a warning if an array syntax has been used (i.e. potentially multiple dependencies have been specified)
             # Whilst 'Import-PowerShellDataFile' will process such a file without error, it will
             # only return the first item in the array.
-            if ((Get-Content $legacyDepConfigPath -Raw).TrimStart().StartsWith("@(")) {
+            if ((Get-Content -LiteralPath $legacyDepConfigPath -Raw).TrimStart().StartsWith("@(")) {
                 Write-Warning "Possible multiple dependencies in 'dependencies.psd1'; this is not supported, only the first one will be available. Please migrate to the above method."
             }
 
-            $dependenciesConfig = Import-PowerShellDataFile -Path $legacyDepConfigPath
+            $dependenciesConfig = Import-PowerShellDataFile -LiteralPath $legacyDepConfigPath
             if ($dependenciesConfig.Keys.Count -eq 0) {
                 # Ensure an empty .psd1 file is treated as no dependencies
                 $dependenciesConfig = $null

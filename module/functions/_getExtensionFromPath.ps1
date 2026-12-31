@@ -13,7 +13,7 @@ function _getExtensionFromPath {
         [string] $Path
     )
 
-    if (Test-Path $Path) {
+    if (Test-Path -LiteralPath $Path) {
         Write-Host "USING PATH: $Name ($Path)" -f Cyan
         $enabled = $true
     }

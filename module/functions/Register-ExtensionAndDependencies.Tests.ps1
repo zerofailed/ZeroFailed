@@ -60,8 +60,8 @@ Describe 'Register-ExtensionAndDependencies' {
                 return $result
             }
             Mock Import-PowerShellDataFile {
-                param($Path)
-                switch ($Path) {
+                param($LiteralPath)
+                switch ($LiteralPath) {
                     { $PSItem.EndsWith('ZeroFailed.DevOps.Common.psd1') } {
                         @{
                             RootModule = 'ZeroFailed.DevOps.Common'
@@ -535,7 +535,7 @@ Describe 'Register-ExtensionAndDependencies' {
 
             Context 'When declared by an extension that is referenced by a git branch' {
                 BeforeEach {
-                    Mock Import-PowerShellDataFile -ParameterFilter { $Path.EndsWith('ZeroFailed.Build.Common.psd1') } {
+                    Mock Import-PowerShellDataFile -ParameterFilter { $LiteralPath.EndsWith('ZeroFailed.Build.Common.psd1') } {
                         @{
                             RootModule = 'ZeroFailed.Build.Common'
                             PrivateData = @{

@@ -163,6 +163,19 @@ Describe '_copyFolderFromGitRepo' {
     }
 
     Context 'Replacing an existing copy' {
+        It 'Replaces a destination containing brackets without removing a matching sibling' {
+            $destination = Join-Path $targetPath 'agent[1]'
+            $siblingFile = Join-Path $targetPath 'agent1' 'keep.txt'
+            setFixtureFile (Join-Path $destination 'stale.txt') 'stale'
+            setFixtureFile $siblingFile 'keep'
+
+            _copyFolderFromGitRepo -RepoUrl $repoUrl -RepoFolderPath 'module' -DestinationPath $destination | Out-Null
+
+            Get-Content -LiteralPath $siblingFile | Should -Be 'keep'
+            Test-Path -LiteralPath (Join-Path $destination 'Fixture.psd1') | Should -BeTrue
+            Test-Path -LiteralPath (Join-Path $destination 'stale.txt') | Should -BeFalse
+        }
+
         It 'Replaces the existing folder rather than copying into it' {
             $destination = Join-Path $targetPath 'existing'
             setFixtureFile (Join-Path $destination 'stale.txt') "stale`n"

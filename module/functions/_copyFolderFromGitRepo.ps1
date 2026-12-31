@@ -81,28 +81,28 @@ function _copyFolderFromGitRepo {
         [string]$resolvedCommit = (& $invokeGit rev-parse HEAD | Select-Object -First 1).ToString().Trim()
 
         $sourcePath = [IO.Path]::GetFullPath((Join-Path -Path $tempDir -ChildPath $RepoFolderPath))
-        if (!(Test-Path $sourcePath -PathType Container)) {
+        if (!(Test-Path -LiteralPath $sourcePath -PathType Container)) {
             throw "The folder '$RepoFolderPath' does not exist in the cloned repository."
         }
 
         # Replace any existing copy, rather than copying the folder inside it
-        if (Test-Path $DestinationPath) {
-            Remove-Item -Path $DestinationPath -Recurse -Force
+        if (Test-Path -LiteralPath $DestinationPath) {
+            Remove-Item -LiteralPath $DestinationPath -Recurse -Force
         }
         New-Item -ItemType Directory -Path (Split-Path -Parent $DestinationPath) -Force | Out-Null
 
         Write-Verbose "Copying contents from $sourcePath to $DestinationPath..."
-        Copy-Item -Path $sourcePath -Destination $DestinationPath -Recurse -Force
+        Copy-Item -LiteralPath $sourcePath -Destination $DestinationPath -Recurse -Force
 
         # The repository metadata is only copied when the whole repository is the extension, and it is not needed
-        Remove-Item -Path (Join-Path $DestinationPath '.git') -Recurse -Force -ErrorAction Ignore
+        Remove-Item -LiteralPath (Join-Path $DestinationPath '.git') -Recurse -Force -ErrorAction Ignore
 
         return $resolvedCommit
     }
     finally {
         # Clean up the temporary folder
-        if (Test-Path $tempDir) {
-            Remove-Item -Path $tempDir -Recurse -Force
+        if (Test-Path -LiteralPath $tempDir) {
+            Remove-Item -LiteralPath $tempDir -Recurse -Force
         }
     }
 }

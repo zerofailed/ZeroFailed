@@ -10,13 +10,13 @@ function _readExtensionLockFile {
         [string] $Path
     )
 
-    if (!(Test-Path $Path)) {
+    if (!(Test-Path -LiteralPath $Path)) {
         Write-Verbose "No extensions lock file found at '$Path'"
         return $null
     }
 
     try {
-        $lock = Get-Content -Raw -Path $Path | ConvertFrom-Json -AsHashtable
+        $lock = Get-Content -Raw -LiteralPath $Path | ConvertFrom-Json -AsHashtable
     }
     catch {
         throw "The extensions lock file '$Path' is not valid JSON: $($_.Exception.Message)"

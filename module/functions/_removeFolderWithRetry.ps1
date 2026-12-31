@@ -22,7 +22,7 @@ function _removeFolderWithRetry {
     $stopwatch = [System.Diagnostics.Stopwatch]::StartNew()
     while ($true) {
         try {
-            Remove-Item -Path $Path -Recurse -Force -ErrorAction Stop
+            Remove-Item -LiteralPath $Path -Recurse -Force -ErrorAction Stop
             return
         }
         catch {

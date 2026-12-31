@@ -84,8 +84,8 @@ function _getExtensionFromPSRepository {
     $isFromOtherRepository = {
         param ($path)
         $sourceInfoPath = Join-Path $path $sourceInfoFileName
-        if (Test-Path $sourceInfoPath) {
-            $installedRepository = (Get-Content -Raw -Path $sourceInfoPath | ConvertFrom-Json -AsHashtable)['repository']
+        if (Test-Path -LiteralPath $sourceInfoPath) {
+            $installedRepository = (Get-Content -Raw -LiteralPath $sourceInfoPath | ConvertFrom-Json -AsHashtable)['repository']
             if ($installedRepository -and $installedRepository -ne $PSRepository) {
                 Write-Verbose "Extension '$Name' found locally but it was installed from a different repository. Found: '$installedRepository'; Required: '$PSRepository'"
                 return $true
@@ -101,7 +101,7 @@ function _getExtensionFromPSRepository {
         # Stop if the copy cannot be removed (e.g. a file is in use), as it would be found again, or a partly removed
         # copy could be used
         try {
-            Remove-Item -Path $existingExtensionPath -Recurse -Force -ErrorAction Stop
+            Remove-Item -LiteralPath $existingExtensionPath -Recurse -Force -ErrorAction Stop
         }
         catch {
             throw ("Extension $Name ($existingExtensionVersion) was installed from another repository, but it could not be removed: " +
@@ -139,10 +139,12 @@ function _getExtensionFromPSRepository {
             if (!$existingExtensionPath) {
                 throw "Failed to install extension $Name ($requestedVersion) from $PSRepository repository"
             }
+            # Resolve the PSDrive before creating a new file with -LiteralPath.
+            $sourceInfoPath = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath((Join-Path $existingExtensionPath $sourceInfoFileName))
             [ordered]@{
                 repository = $PSRepository
                 version = $existingExtensionVersion
-            } | ConvertTo-Json | Set-Content -Path (Join-Path $existingExtensionPath $sourceInfoFileName)
+            } | ConvertTo-Json | Set-Content -LiteralPath $sourceInfoPath
             Write-Host "INSTALLED MODULE: $Name (v$existingExtensionVersion)" -f Cyan
         }
         else {
